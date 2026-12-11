@@ -68,11 +68,14 @@ class PyAutoGUIBackend(InputBackend):
     def __init__(self, failsafe: bool = True):
         try:
             import pyautogui
-        except Exception as exc:  # no DISPLAY, missing libs, ...
+        except (Exception, SystemExit) as exc:
+            # SystemExit: on Linux PyAutoGUI's MouseInfo helper calls sys.exit() when tkinter is not installed
+            hint = (" Install tkinter (Debian/Ubuntu: sudo apt install python3-tk)."
+                    if "tkinter" in str(exc).lower() else "")
             raise BackendUnavailable(
                 "The mouse/keyboard library (PyAutoGUI) could not start: "
-                f"{exc}. On Linux a graphical (X11) session is required."
-            ) from exc
+                f"{str(exc).strip()[:300]}. On Linux a graphical (X11) session is required.{hint}"
+            ) from None
         self._pg = pyautogui
         pyautogui.PAUSE = 0                 # we do our own, interruptible, pacing
         pyautogui.MINIMUM_DURATION = 0

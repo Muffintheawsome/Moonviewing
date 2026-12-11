@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest>=8.0                # the automated tests
+pyinstaller>=6.3           # only needed to build a stand-alone Windows .exe (python build_exe.py)

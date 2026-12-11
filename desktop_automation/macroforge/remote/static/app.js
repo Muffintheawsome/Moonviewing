@@ -124,10 +124,12 @@
     clearTimeout(pollTimer); closeSheet(); render();
   }
   function pairPage() {
-    const input = h('input', { type: 'password', placeholder: 'Paste the pairing token', autocomplete: 'off',
+    const input = h('input', { type: 'password', placeholder: 'Paste the pairing link or token', autocomplete: 'off',
       autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
     const connect = guard(async () => {
-      const t = input.value.trim();
+      let t = input.value.trim();
+      const link = /[#&?]token=([A-Za-z0-9_-]+)/.exec(t);    // the desktop's "Copy pairing link" gives a whole URL
+      if (link) t = link[1];
       if (!t) return;
       state.token = t;
       await api('/api/ping');
@@ -137,7 +139,7 @@
     return h('div', { class: 'page' }, h('div', { class: 'pair' },
       h('img', { src: '/icon-180.png', alt: '' }),
       h('div', { class: 'title', text: 'Pair with your computer' }),
-      h('p', { class: 'muted', text: 'On the computer open MacroForge → Settings → Phone app, then scan the QR code with the iPhone camera. Or paste the pairing token below.' }),
+      h('p', { class: 'muted', text: 'On the computer open MacroForge → Settings → Phone app, then scan the QR code with the iPhone camera. Or paste the pairing link (or token) below.' }),
       state.authError ? h('div', { class: 'alert bad', text: state.authError }) : null,
       h('div', { class: 'field' }, input),
       h('button', { class: 'btn primary', onclick: connect, text: 'Connect' })));

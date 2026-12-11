@@ -129,7 +129,7 @@ def get_monitors(qt_screens: list[tuple[int, int, int, int, bool]] | None = None
 
         w, h = pyautogui.size()
         return [Monitor(1, 0, 0, int(w), int(h), True)]
-    except Exception:
+    except (Exception, SystemExit):          # SystemExit: PyAutoGUI exits when tkinter is missing (Linux)
         return [Monitor(1, 0, 0, 1920, 1080, True)]
 
 
