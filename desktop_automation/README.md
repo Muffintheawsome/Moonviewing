@@ -93,8 +93,13 @@ macOS and Linux are supported by the same code but are less tested – see [Trou
 
 ## Start it
 
+Easiest: **double-click `start_macroforge.bat`**. The first time it creates a private Python environment and installs the
+packages (a few minutes); after that it just opens MacroForge. (It needs Python 3.10+ with "Add python.exe to PATH".)
+
+Or by hand, from the folder:
+
 ```bat
-python main.py
+.venv\Scripts\python.exe main.py
 ```
 
 Pick **Saved Macros → Demo: Test Pad walkthrough → Open on Dashboard → START AUTOMATION**.
