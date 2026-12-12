@@ -133,6 +133,19 @@ class ActionForm(QWidget):
                 w.currentIndexChanged.connect(lambda _i, n=f.name, w=w: self._set(n, w.currentData()))
                 self._setters[f.name] = lambda val, w=w: w.setCurrentIndex(max(0, w.findData(val)))
                 v.addWidget(w)
+            elif k == "suggest":
+                # free text with a drop-down of ready-made suggestions (for example app names)
+                w = QComboBox()
+                w.setEditable(True)
+                w.setInsertPolicy(QComboBox.NoInsert)
+                for value, text in f.choices:
+                    w.addItem(text, value)
+                w.setEditText(str(current or ""))
+                w.editTextChanged.connect(lambda val, n=f.name: self._set(n, val))
+                # picking a suggestion stores its short name ("chrome"), not the long label
+                w.activated.connect(lambda i, w=w: w.setEditText(str(w.itemData(i) or "")))
+                self._setters[f.name] = lambda val, w=w: w.setEditText(str(val or ""))
+                v.addWidget(w)
             elif k == "multiline":
                 w = QPlainTextEdit()
                 w.setPlainText(str(current or ""))

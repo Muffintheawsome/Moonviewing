@@ -12,8 +12,8 @@ import copy
 
 from PySide6.QtCore import QModelIndex, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout,
-                               QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox,
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFormLayout,
+                               QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox,
                                QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QSplitter, QTabWidget,
                                QToolButton, QVBoxLayout, QWidget)
 
@@ -21,14 +21,16 @@ from ..core.actions import ACTION_SPECS, PRESETS, Action
 from ..core.execution_manager import RunOptions
 from ..core.macro import Macro
 from ..core.safety import scan_risks
+from ..core.script import macro_to_script
 from ..core.validation import validate_macro
 from ..editor import action_manager as am
 from ..services import Services
 from ..storage.macro_manager import MacroNotFound
 from .field_form import ActionForm
+from .script_dialog import ScriptDialog
 from .widgets import Page, muted, style_kind
 
-CATEGORY_ORDER = ["Mouse", "Keyboard", "Timing", "Screen", "Logic", "Flow", "Other"]
+CATEGORY_ORDER = ["Open", "Mouse", "Keyboard", "Timing", "Screen", "Logic", "Flow", "Other"]
 
 
 class EditorPage(Page):
@@ -57,6 +59,10 @@ class EditorPage(Page):
         self.save_btn.clicked.connect(self.save)
         self.undo_btn = QPushButton("Undo")
         self.undo_btn.clicked.connect(self.undo)
+        code_btn = QPushButton("Code…")
+        code_btn.setToolTip("See this macro as plain-text code - copy it, share it, or paste new code over it")
+        code_btn.clicked.connect(self._edit_code)
+        self.code_btn = code_btn
         validate_btn = QPushButton("Check")
         validate_btn.setToolTip("Validate the macro and list anything that would stop it from running")
         validate_btn.clicked.connect(lambda: self._show_validation(popup=True))
@@ -68,7 +74,7 @@ class EditorPage(Page):
         bar.addWidget(self.picker)
         bar.addWidget(new_btn)
         bar.addStretch(1)
-        for b in (self.undo_btn, validate_btn, run_btn, self.save_btn):
+        for b in (self.undo_btn, code_btn, validate_btn, run_btn, self.save_btn):
             bar.addWidget(b)
         self.body.addLayout(bar)
 
@@ -253,13 +259,36 @@ class EditorPage(Page):
         self._load_settings()
         self.refresh_list(select=min(keep, len(restored.actions) - 1) if restored.actions else None)
 
+    def _edit_code(self) -> None:
+        if self.macro is None:
+            return
+        original = macro_to_script(self.macro)
+        dlg = ScriptDialog(self.services, self, mode="edit", text=original)
+        if dlg.exec() != QDialog.Accepted or dlg.text().strip() == original.strip() or dlg.parsed is None:
+            return
+        parsed = dlg.parsed
+        self._checkpoint()
+        self.macro.actions = parsed.macro.actions
+        if parsed.has_name:
+            self.macro.name = parsed.macro.name
+        if parsed.has_description:
+            self.macro.description = parsed.macro.description
+        if parsed.has_speed:
+            self.macro.settings.speed_mode = parsed.macro.settings.speed_mode
+        if parsed.has_repeat:
+            self.macro.settings.repeat.mode = "count"
+            self.macro.settings.repeat.count = parsed.macro.settings.repeat.count
+        self._mark_dirty()
+        self._load_settings()
+        self.refresh_list(select=0 if self.macro.actions else None)
+
     def _mark_dirty(self) -> None:
         self.dirty = True
         self._sync_buttons()
 
     def _sync_buttons(self) -> None:
         has = self.macro is not None
-        for w in (self.add_btn, self.save_btn, self.tabs):
+        for w in (self.add_btn, self.save_btn, self.tabs, self.code_btn):
             w.setEnabled(has)
         self.undo_btn.setEnabled(bool(self._undo))
         row = self.list.currentRow()

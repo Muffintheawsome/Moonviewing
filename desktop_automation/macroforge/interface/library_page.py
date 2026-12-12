@@ -4,11 +4,13 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget,
-                               QListWidgetItem, QMessageBox, QPushButton, QWidget)
+from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+                               QListWidget, QListWidgetItem, QMessageBox, QPushButton, QWidget)
 
+from ..core.script import macro_to_script
 from ..services import Services
 from ..storage.macro_manager import MacroImportError, MacroNotFound
+from .script_dialog import ScriptDialog
 from .widgets import Page, muted, style_kind
 
 
@@ -34,24 +36,32 @@ class LibraryPage(Page):
         self.dup_btn = QPushButton("Duplicate")
         self.rename_btn = QPushButton("Rename")
         self.export_btn = QPushButton("Export…")
+        self.copy_code_btn = QPushButton("Copy code")
+        self.copy_code_btn.setToolTip("Copy this macro as plain-text code that can be pasted into MacroForge anywhere")
         self.delete_btn = style_kind(QPushButton("Delete"), "danger")
         new_btn = QPushButton("New macro")
+        paste_btn = style_kind(QPushButton("Paste code…"), "primary")
+        paste_btn.setToolTip("Make a macro from text code - easy to write, copy and share")
+        self.paste_btn = paste_btn
         import_btn = QPushButton("Import…")
         self.run_btn.clicked.connect(self._to_dashboard)
         self.edit_btn.clicked.connect(self._edit)
         self.dup_btn.clicked.connect(self._duplicate)
         self.rename_btn.clicked.connect(self._rename)
         self.export_btn.clicked.connect(self._export)
+        self.copy_code_btn.clicked.connect(self._copy_code)
         self.delete_btn.clicked.connect(self._delete)
         new_btn.clicked.connect(self._new)
+        paste_btn.clicked.connect(self._paste_code)
         import_btn.clicked.connect(self._import)
 
         top = QHBoxLayout()
         top.addWidget(self.search, 1)
         top.addWidget(new_btn)
+        top.addWidget(paste_btn)
         top.addWidget(import_btn)
         actions = QHBoxLayout()
-        for b in (self.run_btn, self.edit_btn, self.dup_btn, self.rename_btn, self.export_btn):
+        for b in (self.run_btn, self.edit_btn, self.dup_btn, self.rename_btn, self.copy_code_btn, self.export_btn):
             actions.addWidget(b)
         actions.addStretch(1)
         actions.addWidget(self.delete_btn)
@@ -72,7 +82,7 @@ class LibraryPage(Page):
         for info in self.services.macros.list_macros():
             if q and q not in info.name.lower() and q not in info.description.lower():
                 continue
-            item = QListWidgetItem(f"{info.name}\n{info.action_count} actions · {info.speed_mode} · "
+            item = QListWidgetItem(f"{info.name}\n{info.action_count} action{'' if info.action_count == 1 else 's'} · {info.speed_mode} · "
                                    f"edited {info.modified.replace('T', ' ').rstrip('Z')[:16]}")
             item.setData(Qt.UserRole, info.id)
             item.setData(Qt.UserRole + 1, info.description)
@@ -89,7 +99,8 @@ class LibraryPage(Page):
 
     def _sync(self) -> None:
         has = bool(self.current_id())
-        for b in (self.run_btn, self.edit_btn, self.dup_btn, self.rename_btn, self.export_btn, self.delete_btn):
+        for b in (self.run_btn, self.edit_btn, self.dup_btn, self.rename_btn, self.copy_code_btn, self.export_btn,
+                  self.delete_btn):
             b.setEnabled(has)
         item = self.list.currentItem()
         self.detail.setText((item.data(Qt.UserRole + 1) or "No description.") if item else
@@ -105,6 +116,31 @@ class LibraryPage(Page):
             self.changed.emit(macro.id)
             self.refresh(select=macro.id)
             self.edit_requested.emit(macro.id)
+
+    def _paste_code(self) -> None:
+        dlg = ScriptDialog(self.services, self, mode="create")
+        if dlg.exec() != QDialog.Accepted:
+            return
+        macro = dlg.build_macro()
+        try:
+            self.services.macros.save(macro)
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "Cannot create the macro", str(exc))
+            return
+        self.changed.emit(macro.id)
+        self.refresh(select=macro.id)
+        if dlg.open_editor:
+            self.edit_requested.emit(macro.id)
+
+    def _copy_code(self) -> None:
+        try:
+            macro = self.services.macros.load(self.current_id())
+        except (MacroNotFound, ValueError) as exc:
+            QMessageBox.warning(self, "Cannot copy", str(exc))
+            return
+        QApplication.clipboard().setText(macro_to_script(macro))
+        self.detail.setText(f"The code for “{macro.name}” is on your clipboard. Paste it into a message, or into "
+                            "Saved Macros → Paste code… on any computer.")
 
     def _edit(self) -> None:
         if self.current_id():

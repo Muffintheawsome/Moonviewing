@@ -22,18 +22,19 @@ iPhone 14 Pro Max) that remote-controls the desktop program.
 2. [Install (Windows 10/11)](#install-windows-1011)
 3. [Start it](#start-it)
 4. [Your first macro](#your-first-macro-5-minutes)
-5. [Record and replay](#record-and-replay)
-6. [The safe demo: the Test Pad](#the-safe-demo-the-test-pad)
-7. [The iPhone companion](#the-iphone-companion)
-8. [Speed modes: what can and cannot be made faster](#speed-modes-what-can-and-cannot-be-made-faster)
-9. [Screen and window recognition (and its limits)](#screen-and-window-recognition-and-its-limits)
-10. [Safety model](#safety-model)
-11. [Command line](#command-line)
-12. [Build a stand-alone .exe](#build-a-stand-alone-exe)
-13. [Troubleshooting](#troubleshooting)
-14. [Dependencies](#dependencies)
-15. [Project layout](#project-layout)
-16. [What has and has not been verified](#what-has-and-has-not-been-verified)
+5. [Paste code: macros as text](#paste-code-macros-as-text)
+6. [Record and replay](#record-and-replay)
+7. [The safe demo: the Test Pad](#the-safe-demo-the-test-pad)
+8. [The iPhone companion](#the-iphone-companion)
+9. [Speed modes: what can and cannot be made faster](#speed-modes-what-can-and-cannot-be-made-faster)
+10. [Screen and window recognition (and its limits)](#screen-and-window-recognition-and-its-limits)
+11. [Safety model](#safety-model)
+12. [Command line](#command-line)
+13. [Build a stand-alone .exe](#build-a-stand-alone-exe)
+14. [Troubleshooting](#troubleshooting)
+15. [Dependencies](#dependencies)
+16. [Project layout](#project-layout)
+17. [What has and has not been verified](#what-has-and-has-not-been-verified)
 
 ---
 
@@ -57,7 +58,13 @@ delay between repetitions.
 
 **Screen** – click on an image found on screen (OpenCV template matching, with a threshold and a search region).
 
-**System** – launch a program (flagged in the safety review).
+**Open** – **Open website** (any web address, in your normal browser) and **Open app or file** (pick *Notepad*,
+*Calculator*, *Chrome* … from a list, or give a full path), each with an optional wait afterwards. *Run program
+(advanced)* still starts a program with command-line options. All three are listed in the safety review.
+
+**Easy macros and code** – five ready-made **Easy:** macros (open Google, open your morning websites, a Google
+search, a Notepad note, Calculator 12 × 12), and a plain-text **code** format you can type, paste, copy and share:
+`open website google.com`. See [Paste code](#paste-code-macros-as-text).
 
 **Editor** – create, rename, duplicate, delete; add / edit / remove / reorder / duplicate actions (drag and drop
 or ▲▼), undo, test a single step, validation with human-readable messages, import / export as JSON.
@@ -73,6 +80,8 @@ always-on-top "automation running" badge, a pre-run safety review, and a hard ti
 | Macro editor | ![Editor](docs/screenshots/desktop-editor-dark.png) |
 | Recorder | ![Recorder](docs/screenshots/desktop-recorder-dark.png) |
 | Saved macros | ![Library](docs/screenshots/desktop-library-dark.png) |
+| Paste code (live preview) | ![Paste code](docs/screenshots/desktop-paste-code-dark.png) |
+| Paste code (a typo is explained, nothing can be created yet) | ![Paste code problem](docs/screenshots/desktop-paste-code-problem-dark.png) |
 | Settings (light theme) | ![Settings](docs/screenshots/desktop-settings-light.png) |
 
 ---
@@ -109,17 +118,52 @@ screen corner at any time to end it.
 ## Your first macro (5 minutes)
 
 1. **Macro Editor → New macro**, name it *Notepad hello*.
-2. **Add action → System → Launch program**, command `notepad`, wait 800 ms.
+2. **Add action → Open → Open app or file**, choose *notepad* from the list.
 3. **Add action → Timing → Wait for window**, title `Notepad`.
 4. **Add action → Keyboard → Type text**, `Hello from MacroForge`.
 5. **Add action → Flow → Ask for confirmation** ("Save the file?"), then **Keyboard → Keyboard shortcut**
    `ctrl+s`, so you decide whether the save happens.
 6. Click **Check** (validation) and **Save**. Use **Test step** on any row to try just that action.
-7. **Open on Dashboard**, choose a speed mode, press **START AUTOMATION**. The safety review lists the "launch a
-   program" step once; approve it.
+7. **Open on Dashboard**, choose a speed mode, press **START AUTOMATION**. The safety review lists the "opens an
+   app" step once; approve it.
+
+Prefer typing? The same macro written as code (see [Paste code](#paste-code-macros-as-text)):
+
+```macroforge
+@name Notepad hello
+open app notepad
+wait for window Notepad
+type Hello from MacroForge
+ask Save the file?
+press ctrl+s
+```
 
 Position fields have **Pick…** buttons: the whole desktop is dimmed, you click the target, and the coordinates are
 filled in. Regions (for image search) are picked by dragging a rectangle.
+
+## Paste code: macros as text
+
+Every macro can be written as plain text, one step per line, in everyday words. You can paste code someone sent
+you, or copy yours to send to someone else.
+
+```macroforge
+@name Notepad note
+open app notepad
+wait for window Notepad up to 15 seconds
+type Hello! This note was typed by MacroForge.
+press enter
+```
+
+* **Saved Macros → Paste code…** – paste or type code, or pick one of the **Examples**. The right-hand list shows
+  what it will do and mistakes are explained line by line ("Did you mean *click*?"). **Create macro** makes a macro;
+  **nothing runs** until you press START and approve the safety review.
+* **Saved Macros → Copy code** – puts the selected macro on the clipboard as code.
+* **Macro Editor → Code…** – the open macro as code; edit it and **Apply** (one Undo step).
+* Command line: `python main.py code "<name>"` and `python main.py from-code file.txt`.
+
+The first time you start this version, five **Easy: …** macros appear in the library (existing macros are left
+alone, and they are not added again if you delete them). Full reference with every command and eight
+ready-to-paste examples: **[docs/SCRIPTS.md](docs/SCRIPTS.md)**.
 
 ## Record and replay
 
@@ -194,14 +238,17 @@ MacroForge is for automating **your own computer and software you are authorised
   and has no feature for doing so. Do not use it for that.
 - Nothing runs without you: START needs a click (or an explicit command-line command), there is a "get ready"
   countdown, a visible always-on-top badge while running, and a pre-run **safety review** listing risky steps
-  (launching programs, hotkeys that can delete / close, very long runs, "until stopped").
+  (opening websites, apps or programs, hotkeys that can delete / close, very long runs, "until stopped").
 - There are no uncontrolled infinite loops: "until stopped" runs always have the global time limit (default 8 h)
   and every loop iteration checks the STOP flag.
 - Passwords are never stored: recorder privacy mode records no key values, and *prompt-and-type* asks at run
   time and keeps the answer only in memory.
 - STOP is checked between every action and also inside long waits, moves and typing; after STOP the input layer
   refuses any further input.
-- The phone cannot create or edit "launch a program" steps, and remote-started runs always get a countdown.
+- Websites must be plain `http(s)` addresses (no `javascript:`, `file:` …) and apps are started without a shell.
+- Pasting code only *creates* a macro; it never runs one. Read code from other people before you create it.
+- The phone cannot create, edit or remove steps that open websites, apps or programs, and remote-started runs
+  always get a countdown.
 
 ## Command line
 
@@ -212,6 +259,8 @@ python main.py validate "<name>"    check a macro without running it
 python main.py run "<name>" [--dry-run] [--speed fast|normal|precision] [--repeat N] [--countdown S] [--yes] [--verbose]
 python main.py export "<name>" file.json
 python main.py import file.json
+python main.py code "<name>"               print a macro as text code
+python main.py from-code file.txt [--name "My macro"]   make a macro from code (use - for standard input)
 python main.py serve [--lan] [--port N]    only the phone server (prints a QR code)
 python main.py demo [--dry-run] [--yes]    the Test Pad demo
 ```
@@ -271,7 +320,8 @@ main.py                 entry point (GUI, CLI, --test-pad)
 build_exe.py            PyInstaller driver
 macroforge/
   core/                 actions registry, validation, engine, speed profiles, input backends,
-                        execution manager, emergency stop/pause, prompts, safety review
+                        execution manager, emergency stop/pause, prompts, safety review,
+                        launcher (open websites/apps), script (the text "code" format)
   recognition/          window detection, OpenCV screen detection
   recorder/             input recorder, converter to actions, playback
   editor/               ActionManager (add/move/duplicate/undo, block-aware)
@@ -281,10 +331,11 @@ macroforge/
   demo/                 Test Pad window and the demo macros
   utils/                config, paths, monitors, logging
 tests/                  unit, GUI (offscreen) and end-to-end (virtual display) tests
-docs/                   ARCHITECTURE.md, TESTING.md, MOBILE.md, screenshots
+docs/                   SCRIPTS.md, ARCHITECTURE.md, TESTING.md, MOBILE.md, screenshots
 ```
 
-Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Test plan: [docs/TESTING.md](docs/TESTING.md).
+Code format: [docs/SCRIPTS.md](docs/SCRIPTS.md) · Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
+Test plan: [docs/TESTING.md](docs/TESTING.md).
 
 ## What has and has not been verified
 
@@ -294,6 +345,7 @@ Development and testing were done on **Linux** (headless container, virtual X di
 |---|---|
 | Engine, validation, editor logic, storage, recorder converter, safety, remote API | Covered by automated tests (see TESTING.md) |
 | Real mouse / keyboard input, window detection, OpenCV matching, recorder and global hotkey | Tested against a real X server (Xvfb) with the Test Pad |
+| Text "code" format (parse, export, round trip, hostile input), Open website / Open app actions, the Paste code dialog | Automated tests. Opening is tested with a recording stand-in and, on Linux, by really starting a program; **`os.startfile` on Windows and `open -a` on macOS have not been run on those systems** |
 | Desktop GUI | Automated offscreen tests; every page rendered and screenshotted |
 | Phone app | Run in Chromium at 430×932 (iPhone 14 Pro Max viewport, DPR 2) in light/dark with no console errors; **not tested on a physical iPhone or real Safari** |
 | PyInstaller build | Built and smoke-tested on Linux (CLI, phone server with bundled files, GUI start, demo with real input); **Windows build not tested** |

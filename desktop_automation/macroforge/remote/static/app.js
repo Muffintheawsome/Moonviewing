@@ -472,9 +472,9 @@
   function actionSheet(row, spec) {
     const action = state.macro.macro.actions.find((a) => a.id === row.id);
     if (!action) return;
-    if (row.type === 'launch_app') {
+    if (['launch_app', 'open_url', 'open_app'].includes(row.type)) {
       openSheet(row.label, h('div', { class: 'stack' }, h('p', { text: row.summary }),
-        h('p', { class: 'muted', text: '“Launch program” actions can only be created, changed or removed on the computer – a safeguard in case this phone is lost.' })));
+        h('p', { class: 'muted', text: 'Steps that open websites, apps or programs can only be created, changed or removed on the computer – a safeguard in case this phone is lost.' })));
       return;
     }
     const draft = JSON.parse(JSON.stringify(action.params));

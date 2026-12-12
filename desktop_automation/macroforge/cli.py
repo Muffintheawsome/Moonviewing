@@ -7,6 +7,8 @@
     python main.py validate X            check a macro without running it
     python main.py export X file.json    export / import macros (with their images)
     python main.py import file.json
+    python main.py code X                print a macro as text code (to copy and share)
+    python main.py from-code file.txt    make a macro from text code ("-" reads the code from standard input)
     python main.py serve                 start only the phone server (no window)
     python main.py demo                  run the harmless Test Pad demo
 """
@@ -22,6 +24,7 @@ from . import APP_NAME, __version__
 from .core.execution_manager import ACTIVE_STATES, RunOptions
 from .core.macro import Macro, RepeatSettings
 from .core.prompts import Confirmation
+from .core.script import macro_to_script, parse_script
 from .core.validation import validate_macro
 from .services import Services, build_services
 from .storage.macro_manager import MacroImportError
@@ -81,7 +84,8 @@ def cmd_list(services: Services, _args) -> int:
     if not infos:
         print("No macros yet.")
     for i in infos:
-        print(f"{i.name:<40} {i.action_count:>3} actions  {i.speed_mode:<9} {i.id}")
+        print(f"{i.name:<40} {i.action_count:>3} {'action ' if i.action_count == 1 else 'actions'}  "
+              f"{i.speed_mode:<9} {i.id}")
     return 0
 
 
@@ -146,6 +150,34 @@ def cmd_import(services: Services, args) -> int:
         print(f"Cannot import: {exc}")
         return 1
     print(f"Imported as '{macro.name}' ({macro.id}). It will show a safety review before its first run.")
+    return 0
+
+
+def cmd_code(services: Services, args) -> int:
+    sys.stdout.write(macro_to_script(_find(services, args.macro)))
+    return 0
+
+
+def cmd_from_code(services: Services, args) -> int:
+    try:
+        text = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"Cannot read the code: {exc}")
+        return 1
+    parsed = parse_script(text, name=args.name or Path(args.file).stem.replace("_", " ").strip() or None)
+    for problem in parsed.problems:
+        print(f"{'ERROR' if problem.level == 'error' else 'warning'}: {problem}")
+    if not parsed.ok:
+        print("Nothing was created. Fix the problems above and try again.")
+        return 1
+    macro = parsed.macro
+    if args.name:
+        macro.name = args.name
+    macro.name = services.macros.unique_name(macro.name)
+    if not parsed.has_speed:
+        macro.settings.speed_mode = services.config.speed_mode
+    services.macros.save(macro)
+    print(f"Created '{macro.name}' ({len(macro.actions)} steps). Run it with:  python main.py run \"{macro.name}\"")
     return 0
 
 
@@ -214,6 +246,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("file")
     p = sub.add_parser("import", help="import an exported macro")
     p.add_argument("file")
+    p = sub.add_parser("code", help="print a macro as text code")
+    p.add_argument("macro")
+    p = sub.add_parser("from-code", help="make a macro from text code")
+    p.add_argument("file", help='a text file, or "-" for standard input')
+    p.add_argument("--name", help="name for the new macro")
     p = sub.add_parser("serve", help="start the phone server without a window")
     p.add_argument("--lan", action="store_true", help="allow other devices on the network")
     p.add_argument("--port", type=int)
@@ -232,6 +269,7 @@ def main(argv: list[str] | None = None) -> int:
     setup_logging()
     services = build_services()
     handler = {"list": cmd_list, "validate": cmd_validate, "run": cmd_run, "export": cmd_export,
-               "import": cmd_import, "serve": cmd_serve, "demo": cmd_demo}[command]
+               "import": cmd_import, "code": cmd_code, "from-code": cmd_from_code, "serve": cmd_serve,
+               "demo": cmd_demo}[command]
     services.ensure_samples()
     return handler(services, args)

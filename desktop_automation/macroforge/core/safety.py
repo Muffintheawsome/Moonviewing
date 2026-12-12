@@ -70,6 +70,10 @@ def scan_risks(macro: Macro) -> list[RiskFinding]:
         p = a.params
         if a.type == "launch_app":
             findings.append(RiskFinding(f"Starts a program: {str(p.get('command', ''))[:120]}", i))
+        elif a.type == "open_url":
+            findings.append(RiskFinding(f"Opens a website: {str(p.get('url', ''))[:120]}", i))
+        elif a.type == "open_app":
+            findings.append(RiskFinding(f"Opens an app or file: {str(p.get('app', ''))[:120]}", i))
         elif a.type == "hotkey":
             combo = frozenset(parse_combo(str(p.get("keys", ""))))
             for danger, why in DANGEROUS_HOTKEYS.items():

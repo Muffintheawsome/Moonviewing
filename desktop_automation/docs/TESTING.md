@@ -1,6 +1,6 @@
 # Testing plan
 
-199 automated tests plus a manual checklist for what automation on a Linux container cannot cover.
+431 automated tests plus a manual checklist for what automation on a Linux container cannot cover.
 
 ## Running the tests
 
@@ -24,18 +24,22 @@ temporary folder if you do not want tests to touch your real data folder (the fi
 | Recorder | `test_recorder_converter.py` | 13 | raw events → actions (clicks, double click, drag, typing, shortcuts), pause compression, Stop-click trim, **privacy mode records no key values** | none |
 | Storage | `test_storage.py` | 16 | save / load / list / rename / duplicate / delete; saving twice keeps a `.bak`; ids cannot escape the library folder; a damaged file does not hide other macros; export → import round-trip with images; unreferenced images are pruned; hostile or oversized imports are rejected without side effects; imported macros are never pre-trusted | none |
 | Recognition, safety, config | `test_recognition_safety_config.py` | 35 | template matching finds the button at the exact position and reports *not found* when it changed or is gone; search region offsets; multi-scale; flat template and missing template are handled; screen-signature change detection; `click_image` and `wait_stable` / `wait_image` through the engine; window-title matching and states; risky-pattern detection in the safety review; config sanitising, save / reload, broken file falls back to defaults; hotkey rules and conversion | none |
-| Phone server | `test_remote.py` | 23 | static files are public but the API needs the token; 5 wrong tokens lock an address out; path traversal and unknown paths; malformed request bodies; binds to localhost unless LAN is enabled; the spec hides *Launch program*; the phone cannot create, edit or remove launch actions; create / edit / reorder / delete over the API; a running macro cannot be edited; dry run, run, stop, pause, resume from the phone; ≥ 3 s countdown; run errors reported; confirmations answered from the phone but secret-text prompts refused; risky macros need approval on the desktop; settings clamped and saved | none (loopback sockets) |
+| Phone server | `test_remote.py` | 27 | static files are public but the API needs the token; 5 wrong tokens lock an address out; path traversal and unknown paths; malformed request bodies; binds to localhost unless LAN is enabled; the spec hides *Run program*, *Open website* and *Open app* (and the presets that use them); the phone cannot create, edit, duplicate or remove those actions; create / edit / reorder / delete over the API; a running macro cannot be edited; dry run, run, stop, pause, resume from the phone; ≥ 3 s countdown; run errors reported; confirmations answered from the phone but secret-text prompts refused; risky macros need approval on the desktop, including one that opens a website; settings clamped and saved | none (loopback sockets) |
+| Open websites and apps | `test_launcher.py` | 47 | web addresses: `google.com` → `https://google.com`; `javascript:`, `file:`, `mailto:`, `ftp:`, spaces, bad ports and over-long addresses refused; app names and paths: empty, control characters, `\| < > * ? "` and `://` refused; friendly names and aliases resolve (case and `.exe` ignored), suggestions cover every known app once; per-OS launching with `os.startfile` / `open -a` / `xdg-open` replaced by recorders (argument lists, never a shell); on Linux a real program is started by path and by name; unknown names give a readable error | none |
+| Open actions in the engine | `test_open_actions.py` | 12 | `open_url` / `open_app` reach the launcher with safe values; the wait afterwards is honoured and **STOP interrupts it**; dry run opens nothing; a launch failure stops the macro and names the reason; bad addresses are caught before running; limits; the safety review lists every opening step (and ignores disabled ones); a declined safety review opens nothing | none (FakeLauncher) |
+| Text "code" format | `test_script.py` | 146 | every built-in example, every cheat-sheet snippet and every code block in the README and `docs/SCRIPTS.md` is accepted; 60 sample lines each become the right step; durations and positions; blocks and their errors; `@` settings; typos get a line number and a "did you mean"; dangerous web addresses refused; password warning; pasting from chats (curly quotes, fences, BOM / zero-width characters, CRLF); size limits; **hostile input is rejected in under a second**; macro → code → macro is lossless for every step type, for blocks, for the demo and example macros and for 300 seeded random awkward values | none |
+| Command line | `test_cli.py` | 8 | first start creates demos and Easy starters; `code` prints text that reads back; `from-code` from a file or standard input, never overwrites a name, explains mistakes with the line and creates nothing; a missing file is explained; a macro made from code dry-runs | none |
 | Backend import hardening | `test_backend_import.py` | 2 | importing PyAutoGUI without Tk (`SystemExit` on Linux) becomes a clear `BackendUnavailable` | none |
-| Desktop GUI | `test_gui.py` | 15 | every page opens; every action type has a working form and editing a field updates the macro; dashboard dry run and a run with fake input, STOP button, invalid macro refused with a message; editor add / move / delete / undo / save; leaving a dirty editor asks first; library duplicate / rename / delete; confirmation dialog defaults to Decline and answers the engine; closing the window during a run asks and stops it; settings save, theme switch and hotkey validation; phone-server toggle and QR; Qt key names map to MacroForge names | none (offscreen Qt) |
+| Desktop GUI | `test_gui.py` | 30 | every page opens; every action type has a working form and editing a field updates the macro; dashboard dry run and a run with fake input, STOP button, invalid macro refused with a message; editor add / move / delete / undo / save; leaving a dirty editor asks first; library duplicate / rename / delete; confirmation dialog defaults to Decline and answers the engine; closing the window during a run asks and stops it; settings save, theme switch and hotkey validation; phone-server toggle and QR; Qt key names map to MacroForge names; **Paste code** dialog (live check, line-numbered problems, examples, cannot finish with errors, debounce), creating macros from pasted code in the library (unique names, default or coded speed, *Create and open in editor*, Cancel), **Copy code** to the clipboard, the editor's **Code…** button (apply, undo, no-op), the app-name suggestion field, the Easy starter macros seeded exactly once | none (offscreen Qt) |
 | **End-to-end, real input** | `test_e2e_display.py` | 6 | the real PyAutoGUI drives the real **Test Pad**: ≥ 3 clicks, double and right click, drag moves the handle, scroll, typed text, window closes; STOP within 1.5 s; X11 window detection; OpenCV finds a template in a real screenshot (and does not find a missing one); the recorder captures real input and omits typed text under privacy; a real global `Ctrl+Alt+S` stops a run | X display (Xvfb is enough) |
 
 ### Recorded results (latest run in the development container, Linux, Python 3.12 and 3.13)
 
 ```text
-Python 3.13, no GUI libs     : 178 passed   (everything except test_gui and test_e2e_display)
-Python 3.12, offscreen Qt    :  17 passed   (test_gui + test_backend_import)
+Python 3.13, no GUI libs     : 395 passed   (everything except test_gui and test_e2e_display)
+Python 3.12, offscreen Qt    :  32 passed   (test_gui + test_backend_import)
 Python 3.12, under Xvfb      :   6 passed   (test_e2e_display)
-Python 3.12, all files, Xvfb : 199 passed
+Python 3.12, all files, Xvfb : 431 passed
 ```
 
 Also checked by hand in the container (not automated): the CLI (`--help`, `list`, `validate`, `run`/`demo --yes`,
@@ -82,7 +86,12 @@ Tick each; note anything that fails and open an issue with the log (`macroforge.
 **Windows-specific**
 - [ ] *Wait for window* / *If window* see Notepad's title; regex matching works.
 - [ ] A program started *as administrator* does not react to clicks (expected – see README) and the app does not crash.
-- [ ] *Launch program* with `notepad` works and is listed in the safety review.
+- [ ] *Open app or file* with `notepad`, `calculator`, `chrome` and a full path to a document works, waits the set time,
+      and is listed in the safety review. *Open website* with `google.com` opens the default browser; an unknown app name
+      stops the macro with a message that names it. (`os.startfile` is **not yet verified on Windows**.)
+- [ ] **Saved Macros → Paste code…**: pick each entry of *Examples*, press *Create macro*, run it from the Dashboard on
+      the safe settings. *Copy code* on a macro and paste it back creates an identical copy. *Run program (advanced)* with
+      `notepad` still works.
 - [ ] Windows Firewall prompt appears when enabling the phone app on the LAN, and the phone connects after allowing.
 
 **Recorder**
@@ -101,7 +110,7 @@ Tick each; note anything that fails and open an issue with the log (`macroforge.
 - [ ] Start, pause, resume, **STOP** from the phone; a countdown runs on the computer first.
 - [ ] A macro with *Ask for confirmation* opens a sheet on the phone; Decline stops the macro.
 - [ ] Wrong token 5 times locks the phone out for a minute; *Regenerate token* signs the phone out.
-- [ ] Editing a macro on the phone appears on the desktop (reopen the macro); *Launch program* cannot be added from the phone.
+- [ ] Editing a macro on the phone appears on the desktop (reopen the macro); *Open website*, *Open app* and *Run program* cannot be added from the phone.
 
 **Packaging**
 - [ ] `python build_exe.py` produces `dist\MacroForge\MacroForge.exe`; it starts without Python installed, the demo

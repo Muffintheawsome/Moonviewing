@@ -8,6 +8,7 @@ import pytest
 
 from macroforge.core.actions import new_action as A
 from macroforge.core.input_backend import FakeBackend
+from macroforge.core.launcher import FakeLauncher
 from macroforge.core.macro import Macro
 from macroforge.recognition.window_detection import FakeWindowProbe
 from macroforge.remote.server import RemoteServer
@@ -125,6 +126,14 @@ def test_spec_hides_launch_program(srv):
     assert any(f["name"] == "x" and f["show_if"] for f in click["fields"])
 
 
+def test_spec_hides_every_open_action_and_the_presets_that_use_them(srv):
+    _, spec, _ = call(srv, "GET", "/api/spec")
+    hidden = {"launch_app", "open_url", "open_app"}
+    assert not hidden & {a["type"] for a in spec["actions"]}
+    assert not hidden & {p["type"] for p in spec["presets"]}           # no "Open Google" button on the phone
+    assert spec["presets"]                                              # but the ordinary presets remain
+
+
 def test_create_edit_reorder_delete_over_the_api(srv):
     _, created, _ = call(srv, "POST", "/api/macros", {"name": "From phone"})
     mid = created["macro"]["id"]
@@ -182,6 +191,33 @@ def test_the_phone_cannot_create_edit_or_remove_launch_actions(srv):
     assert srv.macros.load(m.id).actions[0].params["command"] == "calc.exe"      # untouched
     _, payload, _ = call(srv, "GET", f"/api/macros/{m.id}")
     assert payload["risks"]                                                       # and flagged for review
+
+
+@pytest.mark.parametrize("kind,key,safe,evil", [("open_url", "url", "https://example.com", "https://evil.example"),
+                                                ("open_app", "app", "notepad", "C:\\evil.exe")])
+def test_the_phone_cannot_create_edit_or_remove_open_actions(srv, kind, key, safe, evil):
+    m = make_macro(srv, A(kind, **{key: safe}), A("wait"))
+    ops = f"/api/macros/{m.id}/ops"
+    assert call(srv, "POST", ops, {"op": "add", "type": kind, "params": {key: evil}})[0] == 403
+    step = m.actions[0].id
+    for body in ({"op": "update", "id": step, "params": {key: evil}}, {"op": "update", "id": step, "enabled": False},
+                 {"op": "delete", "id": step}, {"op": "duplicate", "id": step}):
+        assert call(srv, "POST", ops, body)[0] == 403
+    again = srv.macros.load(m.id)
+    assert len(again.actions) == 2 and again.actions[0].params[key] == safe and again.actions[0].enabled
+
+
+def test_a_phone_started_macro_that_opens_a_website_needs_desktop_approval(srv):
+    srv.manager.launcher = launcher = FakeLauncher()
+    m = make_macro(srv, A("open_url", url="example.com", wait_ms=0))
+    _, payload, _ = call(srv, "GET", f"/api/macros/{m.id}")
+    assert any("Opens a website: example.com" in str(r) for r in payload["risks"])
+    assert call(srv, "POST", "/api/run", {"macro_id": m.id})[0] == 200
+    assert wait_for(lambda: srv.manager.status()["state"] == "preflight", 3)
+    assert srv.prompts.pending(remote_only=True) == []            # only the desktop can say yes
+    srv.manager.stop()
+    srv.manager.wait(5)
+    assert launcher.calls == []
 
 
 def test_cannot_edit_a_running_macro(srv):

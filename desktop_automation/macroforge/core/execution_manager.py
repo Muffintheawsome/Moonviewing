@@ -27,6 +27,7 @@ from .automation_engine import AutomationEngine, EngineEnv, RunResult
 from .control import RunControl
 from .errors import BackendUnavailable, StopRequested
 from .input_backend import FakeBackend, InputBackend
+from .launcher import Launcher
 from .macro import Macro, RepeatSettings, SPEED_MODES
 from .prompts import PromptBroker
 from .safety import scan_risks
@@ -61,8 +62,10 @@ class StartResult:
 class ExecutionManager:
     def __init__(self, *, config: AppConfig, prompts: PromptBroker, backend_factory: Callable[[], InputBackend],
                  windows: WindowProbe | None = None, macros: MacroManager | None = None,
-                 monitors_provider: Callable[[], list[Monitor]] | None = None):
+                 monitors_provider: Callable[[], list[Monitor]] | None = None,
+                 launcher: Launcher | None = None):
         self.config = config
+        self.launcher = launcher
         self.prompts = prompts
         self.macros = macros
         self.windows = windows or WindowProbe()
@@ -210,7 +213,7 @@ class ExecutionManager:
             prompts=self.prompts, monitors=self._monitors_provider,
             assets_dir=(self.macros.assets_dir(snapshot.id) if self.macros and self.macros.exists(snapshot.id)
                         else None),
-            speed_mode=speed, repeat=repeat, dry_run=opts.dry_run)
+            speed_mode=speed, repeat=repeat, dry_run=opts.dry_run, launcher=self.launcher)
         self._thread = threading.Thread(
             target=self._worker, args=(snapshot, opts, control, env), name=f"macro-run-{run_id}", daemon=True)
         self._thread.start()

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from ..core.actions import new_action as A
 from ..core.macro import Macro
+from ..core.script import EXAMPLES, parse_script
 
 PAD_X, PAD_Y = 100, 100          # where the Test Pad window is placed (screen pixels)
 
@@ -70,5 +71,21 @@ def conditional_demo() -> Macro:
     return m
 
 
+EASY_EXAMPLES = ("Open Google", "Open my morning websites", "Google search", "Notepad: type a note",
+                 "Calculator: 12 x 12")
+
+
+def easy_macros() -> list[Macro]:
+    """Starter macros written in MacroForge code (see core/script.py): open sites and apps, type, press keys."""
+    out = []
+    for ex in EXAMPLES:
+        if ex.title in EASY_EXAMPLES:
+            macro = parse_script(ex.code).macro
+            macro.name = f"Easy: {ex.title}"
+            macro.description = ex.about
+            out.append(macro)
+    return out
+
+
 def sample_macros() -> list[Macro]:
-    return [testpad_demo(), conditional_demo()]
+    return [testpad_demo(), conditional_demo()] + easy_macros()

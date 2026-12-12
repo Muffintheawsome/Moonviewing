@@ -66,7 +66,7 @@ MAX_BODY = 1_000_000
 MAX_FAILS = 5
 LOCKOUT_S = 60
 ID = r"([a-z0-9]{6,32})"
-REMOTE_FORBIDDEN_TYPES = {"launch_app"}
+REMOTE_FORBIDDEN_TYPES = {"launch_app", "open_url", "open_app"}
 
 
 class ApiError(Exception):
@@ -322,9 +322,10 @@ class RemoteServer:
     def _spec(self) -> dict:
         return {
             "categories": list(CATEGORIES),
-            # the phone may not create "Launch program" actions
+            # the phone may not create actions that open websites, apps or programs
             "actions": [s.to_public() for s in ACTION_SPECS.values() if s.type not in REMOTE_FORBIDDEN_TYPES],
-            "presets": [{"label": l, "type": t, "params": p} for l, t, p in PRESETS],
+            "presets": [{"label": l, "type": t, "params": p} for l, t, p in PRESETS
+                        if t not in REMOTE_FORBIDDEN_TYPES],
             "speeds": [{"id": p.name, "label": p.label, "description": p.description}
                        for p in SPEED_PROFILES.values()],
         }

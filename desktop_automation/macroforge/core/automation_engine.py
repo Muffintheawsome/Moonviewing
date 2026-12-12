@@ -35,6 +35,7 @@ from .control import RunControl
 from .errors import ActionError, FailSafeTriggered, StopRequested, UserInterference
 from .input_backend import GatedBackend, InputBackend
 from .keyboard_controller import KeyboardController
+from .launcher import Launcher, LaunchError, SystemLauncher, app_problems, normalize_url
 from .macro import Macro, RepeatSettings
 from .mouse_controller import MouseController
 from .prompts import PromptBroker
@@ -73,6 +74,7 @@ class EngineEnv:
     repeat: RepeatSettings
     dry_run: bool = False
     detector: ScreenDetector | None = None
+    launcher: Launcher | None = None          # opens websites / apps (tests pass a FakeLauncher)
 
 
 def testpad_command() -> str:
@@ -98,6 +100,7 @@ class AutomationEngine:
             interference_px=12 if (cfg.abort_on_user_mouse and not env.dry_run) else 0)
         self.keyboard = KeyboardController(self.gated, env.control, profile, instant=env.dry_run)
         self.detector = env.detector or ScreenDetector(self.gated, env.monitors)
+        self.launcher = env.launcher or SystemLauncher()
         self.macro: Macro | None = None
         self.completed = 0
         self.iteration = 0
@@ -464,6 +467,38 @@ class AutomationEngine:
 
     def _do_comment(self, a: Action) -> None:
         return None
+
+    def _do_open_url(self, a: Action) -> None:
+        p = a.params
+        try:
+            url = normalize_url(p["url"])
+        except ValueError as exc:
+            raise ActionError(str(exc)) from exc
+        if self.env.dry_run:
+            self.emit("log", f"[dry run] would open website: {url}")
+            return
+        self.emit("log", f"Opening website {url}")
+        try:
+            self.launcher.open_url(url)
+        except LaunchError as exc:
+            raise ActionError(str(exc)) from exc
+        self.control.sleep(p["wait_ms"] / 1000.0)
+
+    def _do_open_app(self, a: Action) -> None:
+        p = a.params
+        problems = app_problems(p["app"])
+        if problems:
+            raise ActionError(problems[0])
+        name = p["app"].strip()
+        if self.env.dry_run:
+            self.emit("log", f"[dry run] would open: {name}")
+            return
+        try:
+            shown = self.launcher.open_app(name)
+        except LaunchError as exc:
+            raise ActionError(str(exc)) from exc
+        self.emit("log", f"Opened {shown}")
+        self.control.sleep(p["wait_ms"] / 1000.0)
 
     def _do_launch_app(self, a: Action) -> None:
         p = a.params

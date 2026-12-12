@@ -76,6 +76,7 @@ class AppConfig:
     minimize_on_run: bool = False
     remote: RemoteConfig = field(default_factory=RemoteConfig)
     last_macro_id: str = ""
+    easy_examples_added: bool = False       # the "Easy: ..." starter macros were created once
 
     # ------------------------------------------------------------------ io
     def to_dict(self) -> dict:
@@ -109,7 +110,8 @@ class AppConfig:
         self.default_repeat_count = _clamp(self.default_repeat_count, 1, 1_000_000, 1, int)
         self.start_countdown_s = _clamp(self.start_countdown_s, 0, 60, 3, int)
         self.max_run_hours = _clamp(self.max_run_hours, 0.01, 72, 8.0, float)
-        for name in ("failsafe_corner", "show_overlay", "abort_on_user_mouse", "preflight_review", "minimize_on_run"):
+        for name in ("failsafe_corner", "show_overlay", "abort_on_user_mouse", "preflight_review", "minimize_on_run",
+                     "easy_examples_added"):
             setattr(self, name, bool(getattr(self, name)))
         for name in ("hotkey_stop", "hotkey_pause", "hotkey_privacy"):
             if not isinstance(getattr(self, name), str) or not getattr(self, name).strip():

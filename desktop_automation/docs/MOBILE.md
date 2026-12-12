@@ -88,8 +88,11 @@ All calls are JSON over HTTP and need the header `X-MacroForge-Token`.
 * **Token:** 192-bit random secret, compared in constant time, sent in a custom header (so other websites cannot
   drive the API: no cookies, no CORS). QR code carries it in the URL *fragment*, which browsers never put on the
   network. After **5 wrong tokens an address is locked out for 60 s.**
-* **The phone cannot create or modify "Launch program" actions**, so even a stolen token cannot start arbitrary programs;
-  macros that already contain risky actions still require the **safety review approval on the computer**.
+* **The phone cannot create, modify or remove any step that opens something** – *Open website*, *Open app or file*
+  and *Run program (advanced)* – and the phone's action list and presets do not offer them. So even a stolen token
+  cannot add a step that opens a site or starts a program; macros that already contain such steps still require the
+  **safety review approval on the computer**. (Pasting *MacroForge code*, see [SCRIPTS.md](SCRIPTS.md), is a
+  computer-only feature for the same reason.)
 * Strict **Content-Security-Policy** (no inline scripts, no third-party requests), a fixed whitelist of static files,
   request bodies capped at 1 MB, API paths matched against strict patterns.
 * **Plain HTTP, no encryption.** Anyone on the same network who can sniff traffic could read the token and your macros.

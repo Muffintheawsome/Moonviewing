@@ -14,6 +14,8 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from .launcher import app_suggestions
+
 # --------------------------------------------------------------------------
 # Field / action specifications
 # --------------------------------------------------------------------------
@@ -38,7 +40,8 @@ MAX_NESTING = 8
 class FieldSpec:
     name: str
     label: str
-    kind: str            # int float coord text multiline bool choice key combo image
+    kind: str            # int float coord text multiline bool choice suggest key combo image
+                         # (suggest = free text with a drop-down of ready-made suggestions in `choices`)
     default: Any = None
     choices: tuple[tuple[str, str], ...] = ()
     min: float | None = None
@@ -376,20 +379,44 @@ _SPECS: list[ActionSpec] = [
     ActionSpec(
         "comment", "Comment", "Flow", "\U0001F4DD", "A note that does nothing - for organising a macro.",
         (_f("text", "Note", "text", ""),), lambda p: f"# {_short(p.get('text'), 60)}"),
-    # ---- System
+    # ---- Open (websites, apps, programs)
     ActionSpec(
-        "launch_app", "Launch program", "System", "\U0001F680",
-        "Start a program. Use {testpad} for MacroForge's harmless test application.",
+        "open_url", "Open website", "Open", "\U0001F310",
+        "Open a web page in your normal browser. Just type the address, like google.com.",
+        (_f("url", "Website address", "text", "https://www.google.com",
+            help="e.g. google.com  or  https://www.youtube.com"),
+         _f("wait_ms", "Wait after opening", "int", 2500, min=0, max=600000, suffix=" ms",
+            help="Gives the page time to load before the next step. For slow pages follow this with "
+                 "'Wait for screen to settle'.")),
+        lambda p: f"Open website {_short(p.get('url'), 50)}", risk="caution"),
+    ActionSpec(
+        "open_app", "Open app or file", "Open", "\U0001F680",
+        "Open an app by name (notepad, calculator, chrome...) or any program or document by its full path.",
+        (_f("app", "App name or file path", "suggest", "notepad", choices=app_suggestions(),
+            help="Pick one from the list, or type another app name or a full path such as "
+                 "C:\\Users\\you\\Documents\\report.docx"),
+         _f("wait_ms", "Wait after opening", "int", 1500, min=0, max=600000, suffix=" ms",
+            help="Gives the app time to appear. For a precise wait, follow with 'Wait for window'.")),
+        lambda p: f"Open {_short(p.get('app'), 50)}", risk="caution"),
+    ActionSpec(
+        "launch_app", "Run program (advanced)", "Open", "\U0001F6E0️",
+        "Start a program with command-line options. For normal apps use 'Open app or file'. "
+        "Use {testpad} for MacroForge's harmless test application.",
         (_f("command", "Command", "text", "", help="e.g. notepad.exe  or  {testpad}"),
          _f("wait_ms", "Wait after launching", "int", 500, min=0, max=600000, suffix=" ms")),
         lambda p: f"Launch: {_short(p.get('command'), 50)}", risk="caution"),
 ]
 
 ACTION_SPECS: dict[str, ActionSpec] = {s.type: s for s in _SPECS}
-CATEGORIES = ("Mouse", "Keyboard", "Timing", "Screen", "Flow", "System")
+CATEGORIES = ("Open", "Mouse", "Keyboard", "Timing", "Screen", "Flow")
 
 # Quick-add presets shown in the "Add action" menus: (label, type, params)
 PRESETS: list[tuple[str, str, dict]] = [
+    ("Open Google", "open_url", {"url": "https://www.google.com"}),
+    ("Open YouTube", "open_url", {"url": "https://www.youtube.com"}),
+    ("Open Gmail", "open_url", {"url": "https://mail.google.com"}),
+    ("Open Notepad", "open_app", {"app": "notepad"}),
+    ("Open Calculator", "open_app", {"app": "calculator"}),
     ("Left click", "click", {"button": "left", "clicks": 1}),
     ("Double click", "click", {"button": "left", "clicks": 2}),
     ("Right click", "click", {"button": "right", "clicks": 1}),

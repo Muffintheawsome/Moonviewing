@@ -7,6 +7,7 @@ from typing import Callable
 
 from .actions import ACTION_SPECS, compute_blocks
 from .keys import combo_problems, is_valid_key
+from .launcher import app_problems, normalize_url
 from .macro import MAX_ACTIONS, Macro
 
 IMAGE_NAME_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}\.png$")
@@ -131,7 +132,7 @@ def action_param_problems(action_type: str, params: dict) -> list[str]:
             if lo is not None and v < lo or hi is not None and v > hi:
                 unit = f.suffix if f.kind != "coord" else ("%" if params.get("unit") == "percent" else " px")
                 problems.append(f"{f.label} must be between {lo:g} and {hi:g}{unit}.")
-        if f.kind in ("text", "multiline") and len(v) > MAX_TEXT_LEN:
+        if f.kind in ("text", "multiline", "suggest") and len(v) > MAX_TEXT_LEN:
             problems.append(f"{f.label} is too long (max {MAX_TEXT_LEN} characters).")
     if problems:
         return problems
@@ -152,6 +153,13 @@ def action_param_problems(action_type: str, params: dict) -> list[str]:
     elif action_type == "launch_app":
         if not values["command"].strip():
             problems.append("Command cannot be empty.")
+    elif action_type == "open_url":
+        try:
+            normalize_url(values["url"])
+        except ValueError as exc:
+            problems.append(str(exc))
+    elif action_type == "open_app":
+        problems += app_problems(values["app"])
     elif action_type == "type_text":
         if values["text"] == "":
             problems.append("There is no text to type.")
