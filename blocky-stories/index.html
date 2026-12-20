@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blocky Stories</title>
+  <meta name="claude:search" content="An interactive 3D story player that retells true historical events with blocky, Roblox-style characters. Watch scenes with narration and a director camera, dress the cast in your own looks, orbit the camera yourself, and read the facts behind each scene. Also has a character lab for posing a blocky figure joint by joint. Stories cover the first airplane flights and two Apollo moon missions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app" data-view="home">
+
+    <div id="stageWrap"><canvas id="stage" aria-label="3D story stage"></canvas></div>
+
+    <!-- ============ HOME ============ -->
+    <main id="home" class="view">
+      <header class="hero">
+        <div class="brand" aria-label="Blocky Stories">
+          <span class="bricks" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h1>Blocky Stories</h1>
+        </div>
+        <p class="lede">True stories, rebuilt out of blocks. Watch real moments from history play out in 3D, dress the cast any way you like, and take the camera yourself.</p>
+      </header>
+      <section class="cards" id="cards" aria-label="Stories"></section>
+      <footer class="foot">
+        <p>Every scene is built from public records, and each story has a Facts panel that separates what is documented from what is imagined. Quotes are shown only where they are on the record.</p>
+        <p>Roblox-style, but not made by or affiliated with Roblox Corporation. The characters are an original blocky design.</p>
+      </footer>
+    </main>
+
+    <!-- ============ PLAYER ============ -->
+    <section id="player" class="view" hidden>
+      <div id="bubbles" aria-hidden="true"></div>
+
+      <div class="hud-top">
+        <button class="btn" id="btnBack" type="button">&larr; Stories</button>
+        <div class="hud-title">
+          <strong id="hudStory"></strong>
+          <span id="hudScene"></span>
+        </div>
+        <div class="hud-tools">
+          <button class="btn" id="btnFacts" type="button" aria-pressed="false">Facts</button>
+          <button class="btn" id="btnCast" type="button" aria-pressed="false">Cast</button>
+          <button class="btn" id="btnCam" type="button" aria-pressed="false" title="Drag the scene to orbit; scroll or pinch to zoom">Free camera</button>
+          <button class="btn" id="btnNames" type="button" aria-pressed="true">Names</button>
+          <button class="btn" id="btnSound" type="button" aria-pressed="false">Sound off</button>
+        </div>
+      </div>
+
+      <div id="stamp" class="stamp" hidden></div>
+
+      <div id="caption" class="caption" hidden aria-live="polite">
+        <span class="who" id="capWho"></span>
+        <p id="capText"></p>
+      </div>
+
+      <div class="controls">
+        <button class="btn icon" id="btnPrev" type="button" aria-label="Previous scene">&#9198;</button>
+        <button class="btn primary icon" id="btnPlay" type="button" aria-label="Pause">&#10074;&#10074;</button>
+        <button class="btn icon" id="btnNext" type="button" aria-label="Next scene">&#9197;</button>
+        <div class="pips" id="pips" role="tablist" aria-label="Scenes"></div>
+        <label class="speed"><span>Speed</span>
+          <select id="selSpeed">
+            <option value="0.6">0.6x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2.5">2.5x</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="card" class="card-overlay" aria-hidden="true">
+        <div class="card-inner">
+          <span class="kicker" id="cardKicker"></span>
+          <h2 id="cardTitle"></h2>
+          <p id="cardWhere"></p>
+        </div>
+      </div>
+
+      <div id="end" class="end-overlay" hidden>
+        <div class="end-inner">
+          <span class="kicker">The end</span>
+          <h2 id="endTitle"></h2>
+          <p id="endText"></p>
+          <div class="end-actions">
+            <button class="btn primary" id="btnReplay" type="button">Watch again</button>
+            <button class="btn" id="btnFactsEnd" type="button">Read the facts</button>
+            <button class="btn" id="btnMore" type="button">More stories</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="drawer" class="drawer" hidden>
+        <div class="drawer-head">
+          <h3 id="drawerTitle"></h3>
+          <button class="btn icon small" id="drawerClose" type="button" aria-label="Close panel">&times;</button>
+        </div>
+        <div class="drawer-body" id="drawerBody"></div>
+      </aside>
+    </section>
+
+    <!-- ============ LAB ============ -->
+    <section id="lab" class="view" hidden>
+      <aside class="lab-panel">
+        <div class="lab-head">
+          <button class="btn" id="labBack" type="button">&larr; Stories</button>
+          <h2>Character Lab</h2>
+        </div>
+        <div class="lab-scroll" id="labScroll"></div>
+      </aside>
+    </section>
+
+    <div id="fade" class="fade on"></div>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <noscript><p class="noscript">Blocky Stories needs JavaScript to draw its 3D scenes.</p></noscript>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/rig.js"></script>
+  <script src="js/stage.js"></script>
+  <script src="js/director.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/props.js"></script>
+  <script src="js/props-space.js"></script>
+  <script src="js/stories/wright.js"></script>
+  <script src="js/stories/apollo11.js"></script>
+  <script src="js/stories/apollo13.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

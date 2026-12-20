@@ -1,0 +1,195 @@
+{
+ "story": "apollo13",
+ "title": "APOLLO 13",
+ "beats": [
+  {
+   "scene": 1,
+   "at": 1.5,
+   "voice": null,
+   "text": null,
+   "hold": 2.4,
+   "title": true,
+   "sfx": [],
+   "adur": null,
+   "t0": 0.0,
+   "dur": 2.4
+  },
+  {
+   "scene": 1,
+   "at": 4.0,
+   "voice": "narrator",
+   "text": "April, 1970. Apollo 13 is two days from the Moon.",
+   "sfx": [],
+   "adur": 3.855,
+   "t0": 2.4,
+   "dur": 4.355
+  },
+  {
+   "scene": 1,
+   "at": 19.0,
+   "voice": "narrator",
+   "text": "Then an oxygen tank explodes.",
+   "sfx": [
+    [
+     "boom",
+     0.15
+    ]
+   ],
+   "adur": 1.625,
+   "t0": 6.755,
+   "dur": 3.0
+  },
+  {
+   "scene": 1,
+   "at": 27.0,
+   "voice": "swigert",
+   "text": "Okay, Houston, we've had a problem here.",
+   "sfx": [
+    [
+     "radio",
+     0.0
+    ]
+   ],
+   "adur": 2.635,
+   "t0": 9.755,
+   "dur": 3.135
+  },
+  {
+   "scene": 1,
+   "at": 44.0,
+   "voice": "narrator",
+   "text": "The Moon landing is off. Now they just have to survive.",
+   "sfx": [],
+   "adur": 2.485,
+   "t0": 12.89,
+   "dur": 3.0
+  },
+  {
+   "scene": 2,
+   "at": 4.0,
+   "voice": "narrator",
+   "text": "They move into the lunar module. Built for two men for two days, it has to carry three for four.",
+   "sfx": [
+    [
+     "click",
+     0.1
+    ]
+   ],
+   "adur": 4.482,
+   "t0": 15.89,
+   "dur": 4.982
+  },
+  {
+   "scene": 2,
+   "at": 16.0,
+   "voice": "narrator",
+   "text": "The cabin falls to thirty-eight degrees. Water is rationed.",
+   "sfx": [],
+   "adur": 2.903,
+   "t0": 20.872,
+   "dur": 3.403
+  },
+  {
+   "scene": 2,
+   "at": 26.0,
+   "voice": "narrator",
+   "text": "Then carbon dioxide starts to build, and the spare filters are the wrong shape.",
+   "sfx": [
+    [
+     "beep2",
+     0.1
+    ]
+   ],
+   "adur": 3.924,
+   "t0": 24.275,
+   "dur": 4.424
+  },
+  {
+   "scene": 2,
+   "at": 34.0,
+   "voice": "narrator",
+   "text": "Houston lays out everything on board. Tape, a bag, a flight plan cover.",
+   "sfx": [
+    [
+     "radio",
+     0.05
+    ]
+   ],
+   "adur": 3.82,
+   "t0": 28.699,
+   "dur": 4.32
+  },
+  {
+   "scene": 2,
+   "at": 58.0,
+   "voice": "narrator",
+   "text": "They call it the mailbox. Within hours, the air is safe.",
+   "sfx": [
+    [
+     "chime",
+     0.2
+    ]
+   ],
+   "adur": 2.81,
+   "t0": 33.019,
+   "dur": 3.31
+  },
+  {
+   "scene": 3,
+   "at": 32.0,
+   "voice": "narrator",
+   "text": "They swing around the far side of the Moon.",
+   "sfx": [],
+   "adur": 1.858,
+   "t0": 36.329,
+   "dur": 3.0
+  },
+  {
+   "scene": 4,
+   "at": 26.0,
+   "voice": "narrator",
+   "text": "And on April seventeenth, Odyssey comes home.",
+   "sfx": [
+    [
+     "rumble",
+     0.0
+    ]
+   ],
+   "adur": 2.136,
+   "t0": 39.329,
+   "dur": 3.0
+  },
+  {
+   "scene": 4,
+   "at": 72.0,
+   "voice": "narrator",
+   "text": "All three made it. NASA calls it a successful failure.",
+   "sfx": [
+    [
+     "splash",
+     0.3
+    ]
+   ],
+   "adur": 2.857,
+   "t0": 42.329,
+   "dur": 3.357
+  },
+  {
+   "scene": 4,
+   "at": 87.0,
+   "voice": null,
+   "text": null,
+   "hold": 4.0,
+   "sfx": [
+    [
+     "cheer",
+     0.2
+    ]
+   ],
+   "adur": null,
+   "t0": 45.686,
+   "dur": 4.0
+  }
+ ],
+ "total": 50.186
+}

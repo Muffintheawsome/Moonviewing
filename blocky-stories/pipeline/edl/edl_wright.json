@@ -1,0 +1,141 @@
+{
+ "story": "wright",
+ "title": "KITTY HAWK",
+ "kicker": "December 1903",
+ "beats": [
+  {
+   "scene": 0,
+   "at": 10,
+   "voice": null,
+   "text": null,
+   "hold": 2.4,
+   "title": true,
+   "sfx": [],
+   "adur": null,
+   "t0": 0.0,
+   "dur": 2.4
+  },
+  {
+   "scene": 0,
+   "at": 16,
+   "voice": "narrator",
+   "text": "Dayton, Ohio. Two brothers run a bicycle shop.",
+   "sfx": [],
+   "adur": 2.601,
+   "t0": 2.4,
+   "dur": 3.101
+  },
+  {
+   "scene": 0,
+   "at": 36,
+   "voice": "wilbur",
+   "text": "\"I confess that in 1901 I said to my brother Orville that man would not fly for fifty years.\"",
+   "sfx": [],
+   "adur": 7.396,
+   "t0": 5.501,
+   "dur": 7.896
+  },
+  {
+   "scene": 1,
+   "at": 16,
+   "voice": "narrator",
+   "text": "So they build their own wind tunnel and test about two hundred wing shapes.",
+   "sfx": [
+    [
+     "click",
+     0.1
+    ]
+   ],
+   "adur": 3.425,
+   "t0": 13.397,
+   "dur": 3.925
+  },
+  {
+   "scene": 1,
+   "at": 34,
+   "voice": "narrator",
+   "text": "In 1903 they haul a flying machine out to the dunes of Kitty Hawk.",
+   "sfx": [
+    [
+     "whoosh",
+     0.1
+    ]
+   ],
+   "adur": 3.576,
+   "t0": 17.322,
+   "dur": 4.076
+  },
+  {
+   "scene": 2,
+   "at": 14,
+   "voice": "narrator",
+   "text": "December seventeenth. Freezing wind, and five witnesses.",
+   "sfx": [],
+   "adur": 3.054,
+   "t0": 21.398,
+   "dur": 3.554
+  },
+  {
+   "scene": 3,
+   "at": 22,
+   "voice": "narrator",
+   "text": "Orville goes first.",
+   "sfx": [
+    [
+     "engine",
+     0.0
+    ]
+   ],
+   "adur": 0.987,
+   "t0": 24.952,
+   "dur": 3.0
+  },
+  {
+   "scene": 3,
+   "at": 32,
+   "voice": "narrator",
+   "text": "Twelve seconds. A hundred and twenty feet. The first powered flight.",
+   "sfx": [],
+   "adur": 3.612,
+   "t0": 27.952,
+   "dur": 4.112
+  },
+  {
+   "scene": 4,
+   "at": 16,
+   "voice": "narrator",
+   "text": "They fly three more times that morning.",
+   "sfx": [],
+   "adur": 1.788,
+   "t0": 32.064,
+   "dur": 3.0
+  },
+  {
+   "scene": 4,
+   "at": 36,
+   "voice": "narrator",
+   "text": "The last one, Wilbur, eight hundred and fifty-two feet in fifty-nine seconds.",
+   "sfx": [],
+   "adur": 3.913,
+   "t0": 35.064,
+   "dur": 4.413
+  },
+  {
+   "scene": 4,
+   "at": 60,
+   "voice": null,
+   "text": null,
+   "hold": 3.6,
+   "sfx": [
+    [
+     "chime",
+     0.3
+    ]
+   ],
+   "adur": null,
+   "t0": 39.477,
+   "dur": 3.6
+  }
+ ],
+ "total": 43.577
+}

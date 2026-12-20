@@ -1,0 +1,185 @@
+{
+ "story": "apollo11",
+ "title": "APOLLO 11",
+ "kicker": "July 1969",
+ "beats": [
+  {
+   "scene": 0,
+   "at": 18,
+   "voice": null,
+   "text": null,
+   "hold": 2.4,
+   "title": true,
+   "sfx": [],
+   "adur": null,
+   "t0": 0.0,
+   "dur": 2.4
+  },
+  {
+   "scene": 0,
+   "at": 40,
+   "voice": "narrator",
+   "text": "July 1969. Three men ride a thirty-six storey rocket off a Florida beach.",
+   "sfx": [
+    [
+     "rumble",
+     0.1
+    ]
+   ],
+   "adur": 5.028,
+   "t0": 2.4,
+   "dur": 5.528
+  },
+  {
+   "scene": 1,
+   "at": 34,
+   "voice": "narrator",
+   "text": "Four days out, the lander Eagle separates and starts down.",
+   "sfx": [
+    [
+     "click",
+     0.1
+    ]
+   ],
+   "adur": 2.891,
+   "t0": 7.928,
+   "dur": 3.391
+  },
+  {
+   "scene": 1,
+   "at": 36,
+   "voice": "armstrong",
+   "text": "The Eagle has wings.",
+   "sfx": [
+    [
+     "radio",
+     0.0
+    ]
+   ],
+   "adur": 1.591,
+   "t0": 11.319,
+   "dur": 3.0
+  },
+  {
+   "scene": 2,
+   "at": 16,
+   "voice": "narrator",
+   "text": "Then the computer starts throwing alarms, and the landing site turns out to be a field of boulders.",
+   "sfx": [
+    [
+     "beep2",
+     0.1
+    ]
+   ],
+   "adur": 4.447,
+   "t0": 14.319,
+   "dur": 4.947
+  },
+  {
+   "scene": 2,
+   "at": 44,
+   "voice": "duke",
+   "text": "60 seconds.",
+   "sfx": [
+    [
+     "radio",
+     0.0
+    ]
+   ],
+   "adur": 1.347,
+   "t0": 19.266,
+   "dur": 3.0
+  },
+  {
+   "scene": 2,
+   "at": 34,
+   "voice": "narrator",
+   "text": "Armstrong takes over by hand, with less than a minute of fuel left.",
+   "sfx": [],
+   "adur": 3.344,
+   "t0": 22.266,
+   "dur": 3.844
+  },
+  {
+   "scene": 3,
+   "at": 6,
+   "voice": "armstrong",
+   "text": "Houston, Tranquility Base here. The Eagle has landed.",
+   "sfx": [
+    [
+     "radio",
+     0.0
+    ]
+   ],
+   "adur": 4.018,
+   "t0": 26.11,
+   "dur": 4.518
+  },
+  {
+   "scene": 3,
+   "at": 30,
+   "voice": "armstrong",
+   "text": "That's one small step for man, one giant leap for mankind.",
+   "sfx": [],
+   "adur": 4.087,
+   "t0": 30.628,
+   "dur": 4.587
+  },
+  {
+   "scene": 4,
+   "at": 34,
+   "voice": "aldrin",
+   "text": "Magnificent desolation.",
+   "sfx": [],
+   "adur": 1.463,
+   "t0": 35.215,
+   "dur": 3.0
+  },
+  {
+   "scene": 4,
+   "at": 42,
+   "voice": "narrator",
+   "text": "They spend two and a half hours out there, then fly back up to Columbia.",
+   "sfx": [],
+   "adur": 3.46,
+   "t0": 38.215,
+   "dur": 3.96
+  },
+  {
+   "scene": 6,
+   "at": 18,
+   "voice": "narrator",
+   "text": "On July twenty-fourth, they come home.",
+   "sfx": [
+    [
+     "whoosh",
+     0.0
+    ]
+   ],
+   "adur": 1.834,
+   "t0": 42.175,
+   "dur": 3.0
+  },
+  {
+   "scene": 6,
+   "at": 30,
+   "voice": null,
+   "text": null,
+   "hold": 3.6,
+   "sfx": [
+    [
+     "splash",
+     0.1
+    ],
+    [
+     "cheer",
+     0.8
+    ]
+   ],
+   "adur": null,
+   "t0": 45.175,
+   "dur": 3.6
+  }
+ ],
+ "total": 49.275
+}
