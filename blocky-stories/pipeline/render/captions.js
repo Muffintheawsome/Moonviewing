@@ -14,7 +14,7 @@ const NAME = process.argv[2] || 'apollo13';
   <style>
     html,body{margin:0;background:transparent;height:460px;}
     #c{display:flex;align-items:flex-start;justify-content:center;height:460px;padding:0 54px;box-sizing:border-box;}
-    .t{font:700 60px/1.22 Rubik,system-ui,sans-serif;color:#fff;text-align:center;
+    .t{font:700 58px/1.22 Rubik,system-ui,sans-serif;color:#fff;text-align:center;
        text-shadow:0 5px 0 rgba(0,0,0,.92),0 0 26px rgba(0,0,0,.95),0 0 60px rgba(0,0,0,.7);
        -webkit-text-stroke:2.5px rgba(0,0,0,.55);}
     .who{display:block;font:700 30px/1.3 Rubik,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffc83d;margin-bottom:12px;-webkit-text-stroke:0;}

@@ -13,7 +13,11 @@
    "sfx": [],
    "adur": null,
    "t0": 0.0,
-   "dur": 2.4
+   "dur": 2.4,
+   "fovK": 1.2,
+   "push": 0.95,
+   "amb": "shop",
+   "flash": false
   },
   {
    "scene": 0,
@@ -23,7 +27,11 @@
    "sfx": [],
    "adur": 2.601,
    "t0": 2.4,
-   "dur": 3.101
+   "dur": 3.101,
+   "fovK": 1.2,
+   "push": 0.96,
+   "amb": "shop",
+   "flash": false
   },
   {
    "scene": 0,
@@ -33,11 +41,15 @@
    "sfx": [],
    "adur": 7.396,
    "t0": 5.501,
-   "dur": 7.896
+   "dur": 7.896,
+   "fovK": 1.2,
+   "push": 0.95,
+   "amb": "shop",
+   "flash": false
   },
   {
-   "scene": 1,
-   "at": 16,
+   "scene": 0,
+   "at": 36.0,
    "voice": "narrator",
    "text": "So they build their own wind tunnel and test about two hundred wing shapes.",
    "sfx": [
@@ -48,11 +60,15 @@
    ],
    "adur": 3.425,
    "t0": 13.397,
-   "dur": 3.925
+   "dur": 3.925,
+   "fovK": 1.15,
+   "push": 0.95,
+   "amb": "shop",
+   "flash": false
   },
   {
    "scene": 1,
-   "at": 34,
+   "at": 16.0,
    "voice": "narrator",
    "text": "In 1903 they haul a flying machine out to the dunes of Kitty Hawk.",
    "sfx": [
@@ -63,17 +79,25 @@
    ],
    "adur": 3.576,
    "t0": 17.322,
-   "dur": 4.076
+   "dur": 4.076,
+   "fovK": 1.05,
+   "push": 0.94,
+   "amb": "wind",
+   "flash": false
   },
   {
    "scene": 2,
-   "at": 14,
+   "at": 30.0,
    "voice": "narrator",
    "text": "December seventeenth. Freezing wind, and five witnesses.",
    "sfx": [],
    "adur": 3.054,
    "t0": 21.398,
-   "dur": 3.554
+   "dur": 3.554,
+   "fovK": 1.05,
+   "push": 0.96,
+   "amb": "wind",
+   "flash": false
   },
   {
    "scene": 3,
@@ -88,7 +112,11 @@
    ],
    "adur": 0.987,
    "t0": 24.952,
-   "dur": 3.0
+   "dur": 3.0,
+   "fovK": 1.0,
+   "push": 0.94,
+   "amb": "wind",
+   "flash": false
   },
   {
    "scene": 3,
@@ -98,7 +126,11 @@
    "sfx": [],
    "adur": 3.612,
    "t0": 27.952,
-   "dur": 4.112
+   "dur": 4.112,
+   "fovK": 1.0,
+   "push": 0.95,
+   "amb": "wind",
+   "flash": false
   },
   {
    "scene": 4,
@@ -108,7 +140,11 @@
    "sfx": [],
    "adur": 1.788,
    "t0": 32.064,
-   "dur": 3.0
+   "dur": 3.0,
+   "fovK": 1.05,
+   "push": 0.95,
+   "amb": "wind",
+   "flash": false
   },
   {
    "scene": 4,
@@ -118,7 +154,11 @@
    "sfx": [],
    "adur": 3.913,
    "t0": 35.064,
-   "dur": 4.413
+   "dur": 4.413,
+   "fovK": 1.0,
+   "push": 0.93,
+   "amb": "wind",
+   "flash": false
   },
   {
    "scene": 4,
@@ -134,7 +174,11 @@
    ],
    "adur": null,
    "t0": 39.477,
-   "dur": 3.6
+   "dur": 3.6,
+   "fovK": 1.1,
+   "push": 0.96,
+   "amb": "wind",
+   "flash": false
   }
  ],
  "total": 43.577

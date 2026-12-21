@@ -13,7 +13,11 @@
    "sfx": [],
    "adur": null,
    "t0": 0.0,
-   "dur": 2.4
+   "dur": 2.4,
+   "fovK": 1.2,
+   "push": 0.95,
+   "amb": "pad",
+   "flash": false
   },
   {
    "scene": 0,
@@ -28,7 +32,15 @@
    ],
    "adur": 5.028,
    "t0": 2.4,
-   "dur": 5.528
+   "dur": 5.528,
+   "fovK": 0.9,
+   "push": 0.93,
+   "amb": "pad",
+   "shake": [
+    1.3,
+    1.4
+   ],
+   "flash": false
   },
   {
    "scene": 1,
@@ -43,7 +55,11 @@
    ],
    "adur": 2.891,
    "t0": 7.928,
-   "dur": 3.391
+   "dur": 3.391,
+   "fovK": 0.95,
+   "push": 0.95,
+   "amb": "space",
+   "flash": false
   },
   {
    "scene": 1,
@@ -58,7 +74,11 @@
    ],
    "adur": 1.591,
    "t0": 11.319,
-   "dur": 3.0
+   "dur": 3.0,
+   "fovK": 0.95,
+   "push": 0.96,
+   "amb": "space",
+   "flash": false
   },
   {
    "scene": 2,
@@ -73,7 +93,11 @@
    ],
    "adur": 4.447,
    "t0": 14.319,
-   "dur": 4.947
+   "dur": 4.947,
+   "fovK": 1.2,
+   "push": 0.95,
+   "amb": "room",
+   "flash": false
   },
   {
    "scene": 2,
@@ -88,17 +112,25 @@
    ],
    "adur": 1.347,
    "t0": 19.266,
-   "dur": 3.0
+   "dur": 3.0,
+   "fovK": 1.25,
+   "push": 0.96,
+   "amb": "cabin",
+   "flash": false
   },
   {
    "scene": 2,
-   "at": 34,
+   "at": 30.0,
    "voice": "narrator",
    "text": "Armstrong takes over by hand, with less than a minute of fuel left.",
    "sfx": [],
    "adur": 3.344,
    "t0": 22.266,
-   "dur": 3.844
+   "dur": 3.844,
+   "fovK": 1.0,
+   "push": 0.94,
+   "amb": "space",
+   "flash": false
   },
   {
    "scene": 3,
@@ -113,7 +145,11 @@
    ],
    "adur": 4.018,
    "t0": 26.11,
-   "dur": 4.518
+   "dur": 4.518,
+   "fovK": 1.0,
+   "push": 0.95,
+   "amb": "space",
+   "flash": false
   },
   {
    "scene": 3,
@@ -123,7 +159,11 @@
    "sfx": [],
    "adur": 4.087,
    "t0": 30.628,
-   "dur": 4.587
+   "dur": 4.587,
+   "fovK": 1.1,
+   "push": 0.94,
+   "amb": "space",
+   "flash": false
   },
   {
    "scene": 4,
@@ -133,7 +173,11 @@
    "sfx": [],
    "adur": 1.463,
    "t0": 35.215,
-   "dur": 3.0
+   "dur": 3.0,
+   "fovK": 1.05,
+   "push": 0.96,
+   "amb": "space",
+   "flash": false
   },
   {
    "scene": 4,
@@ -143,7 +187,11 @@
    "sfx": [],
    "adur": 3.46,
    "t0": 38.215,
-   "dur": 3.96
+   "dur": 3.96,
+   "fovK": 1.05,
+   "push": 0.95,
+   "amb": "space",
+   "flash": false
   },
   {
    "scene": 6,
@@ -158,7 +206,11 @@
    ],
    "adur": 1.834,
    "t0": 42.175,
-   "dur": 3.0
+   "dur": 3.0,
+   "fovK": 1.0,
+   "push": 0.94,
+   "amb": "sky",
+   "flash": false
   },
   {
    "scene": 6,
@@ -178,7 +230,11 @@
    ],
    "adur": null,
    "t0": 45.175,
-   "dur": 3.6
+   "dur": 3.6,
+   "fovK": 1.0,
+   "push": 0.95,
+   "amb": "sea",
+   "flash": false
   }
  ],
  "total": 49.275

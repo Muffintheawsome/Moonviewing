@@ -46,6 +46,7 @@ beats, each naming a scene, a timestamp inside that scene, a line of narration a
 ```
 1. pipeline/render/dryrun.js      record every spoken line a story produces, in playback order
 2. pipeline/render/scoutshot.js   render single frames at (scene, time) pairs to pick shots
+   pipeline/render/beatsheet.js   preview one vertical frame per beat, to tune framing
 3. pipeline/synth_edl.py          speak each beat with Piper, measure it, lay out the timeline
 4. pipeline/render/rendershort.js render the frames, hard-cutting between beats
 5. pipeline/render/captions.js    render caption + title PNGs in the browser (real typography)
@@ -55,6 +56,13 @@ beats, each naming a scene, a timestamp inside that scene, a line of narration a
 
 Shot length is driven by the audio: a beat lasts as long as its spoken line (with a floor of 3 s),
 so the cut always matches the voice rather than the other way round.
+
+Frames are rendered **natively at 1080x1920**, not letterboxed. Because three.js keeps the vertical
+field of view fixed, a 16:9 composition loses most of its width in portrait, so every beat carries a
+`fovK` (lower = tighter, subject bigger) tuned against `beatsheet.js`. Each beat also carries a
+`push` (the camera dollies toward or away from its look target across the shot — a real 3D move, so
+there is no resampling), an optional `shake` for impacts, a `flash`, and an `amb` naming its
+ambience bed.
 
 ### Requirements
 
