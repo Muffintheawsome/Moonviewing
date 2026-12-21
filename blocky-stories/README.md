@@ -50,7 +50,8 @@ beats, each naming a scene, a timestamp inside that scene, a line of narration a
 3. pipeline/synth_edl.py          speak each beat with Piper, measure it, lay out the timeline
 4. pipeline/render/rendershort.js render the frames, hard-cutting between beats
 5. pipeline/render/captions.js    render caption + title PNGs in the browser (real typography)
-6. pipeline/audio.py              build the score, rebuild the sound effects, mix and duck
+6. pipeline/audio.py              build the score, place effects and ambience, mix and duck
+   pipeline/loudnorm2.py          two-pass loudness normalisation to -14 LUFS
 7. pipeline/compose.py            composite to 1080x1920 and encode
 ```
 
@@ -84,10 +85,22 @@ length (faster than default) to suit short-form pacing.
 
 ### Music and sound
 
-The score is synthesised from scratch in `audio.py` — drone, pulse, riser — so it is original and
-carries no third-party rights. Sound effects are offline reimplementations of the WebAudio effects
-in `js/sfx.js`, so they match what the scenes already call for. The mix is ducked under speech and
-normalised to −14 LUFS.
+The score is synthesised from scratch in `audio.py` — chords, arpeggio, light drums, riser — so it
+is original.
+
+Effects and ambience use **recorded library sounds** when they are on disk: the explosion, launch
+rumble, radio static, alarm beeps, switch clicks, splashdown, Mission Control cheers, cut whooshes,
+Kitty Hawk wind, ocean, cabin hum and room tone. They come from vidIQ's sound-effect library
+(`vidiq_sound_effect_search`), are downloaded to the directory in `SFXLIB` (named by sound id), and
+are **not committed** — they are third-party assets used under vidIQ's terms. The mapping lives in
+`LIBSFX` / `LIBAMB` at the top of `audio.py`. Any sound that is missing falls back to the
+synthesised version, so the pipeline still runs with no library at all.
+
+Library beds are loudness-matched to the synthesised bed they replace, then trimmed (`AMB_TRIM`)
+because recorded noise is broadband and masks speech more. Music and beds duck under the voice;
+effects dip a little less so impacts still land. Cut whooshes are timed to finish before the next
+line starts. `DUMP=1 python3 audio.py <story>` writes per-layer stems for level checks, and
+`--stem-only` writes the narration on its own.
 
 ---
 

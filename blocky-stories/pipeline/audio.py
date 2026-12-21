@@ -1,8 +1,10 @@
 import json, sys, numpy as np, subprocess, os
 SR=44100
 SC='/tmp/claude-0/s/693406363988/scratchpad'
-name=sys.argv[1]
+args=sys.argv[1:]; name=args[0]; STEM_ONLY='--stem-only' in args
 edl=json.load(open(f'{SC}/edl_{name}.json'))
+LIB=os.environ.get('SFXLIB', f'{SC}/sfx_dl')        # downloaded library WAVs (optional)
+USED=set()
 T=edl['total']; N=int(T*SR)+SR
 rng=np.random.default_rng(7)
 tt_all=np.arange(N)/SR
@@ -25,11 +27,62 @@ def tone(freq, dur, kind='sine', gain=0.2, decay=True):
 def burst(dur, gain, lo, hi, color='white'):
     n=int(dur*SR); x=band(noise(n,color), lo, hi); t=np.arange(n)/SR
     return x/(np.abs(x).max()+1e-9)*np.exp(-t*(3.2/max(dur,0.05)))*gain
+def decode(path):
+    raw=subprocess.run(['ffmpeg','-v','error','-i',path,'-f','f32le','-ac','1','-ar',str(SR),'-'],
+                       capture_output=True).stdout
+    return np.frombuffer(raw,dtype=np.float32).astype(np.float64)
+_lib={}
+def lib(sid):
+    if sid not in _lib:
+        p=f'{LIB}/{sid}.wav'
+        x=decode(p) if os.path.exists(p) else np.zeros(0)
+        _lib[sid]=x if len(x) and np.abs(x).max()>0 else None
+    if _lib[sid] is not None: USED.add(sid)
+    return _lib[sid]
+def rms(x): return float(np.sqrt(np.mean(x*x))) if len(x) else 0.0
+def fadeout(x, sec):
+    n=min(len(x), int(sec*SR))
+    if n>0: x=x.copy(); x[-n:]*=np.linspace(1,0,n)
+    return x
+def loop(x, n):
+    xf=min(int(0.6*SR), len(x)//4)
+    off=int(rng.integers(0, max(1, len(x)-xf-1)))
+    out=x[off:].copy()
+    while len(out)<n:
+        f=np.linspace(0,1,xf)
+        out[-xf:]=out[-xf:]*np.sqrt(1-f)+x[:xf]*np.sqrt(f)
+        out=np.concatenate([out, x[xf:]])
+    return out[:n]
 def put(buf, x, t, g=1.0):
     s=int(t*SR); e=min(len(buf), s+len(x))
     if s<len(buf) and e>s: buf[s:e]+=x[:e-s]*g
 
+# library one-shots: (id, peak, max seconds)
+LIBSFX={
+ 'boom':  [('boom-deep-space-pitch-fall-3880',0.95,None),('boom-long-plate-resonance-crash-1179',0.45,None)],
+ 'rumble':[('boom-earthquake-sustained-tremor-3881',0.60,None)],
+ 'radio': [('glitch-digital-static-single-tear-4054',0.34,None)],
+ 'click': [('click-vintage-power-switch-single-on-click-2452',0.45,None)],
+ 'splash':[('foley-pond-water-quick-splash-2080',0.70,None)],
+ 'whoosh':[('whoosh-heavy-fabric-flyby-0146',0.45,None)],
+ 'engine':[('foley-sightseeing-launch-engine-starts-2919',0.50,3.6)],
+ 'beep2': [('ding-rapid-alert-beep-0056',0.32,None)],
+ 'chime': [('ding-confirmation-double-beep-0052',0.30,None)],
+ 'cheer': [('reaction-cheer-with-applause-small-studio-crowd-3329',0.55,None),('reaction-crowd-cheer-0252',0.30,None)],
+}
 def SFX(kind):
+    layers=[]
+    for sid,pk,mx in LIBSFX.get(kind,[]):
+        x=lib(sid)
+        if x is None: continue
+        if mx: x=fadeout(x[:int(mx*SR)], 0.6)
+        layers.append(x/(np.abs(x).max()+1e-9)*pk)
+    if layers:
+        o=np.zeros(max(len(l) for l in layers))
+        for l in layers: o[:len(l)]+=l
+        return o
+    return SFX_synth(kind)
+def SFX_synth(kind):
     if kind=='boom':   return burst(1.8,0.9,40,600,'brown')
     if kind=='rumble': return burst(2.6,0.5,30,260,'brown')
     if kind=='radio':  return burst(0.35,0.30,1800,4200)
@@ -54,7 +107,25 @@ def SFX(kind):
     return np.zeros(1)
 
 # ---------------- ambience beds ----------------
+LIBAMB={  # kind: (id, gain vs synth RMS, band-limit)
+ 'wind': ('nature-desert-wind-0725',1.0,None),
+ 'sea':  ('nature-ocean-waves-0711',1.0,None),
+ 'deck': ('nature-coral-cove-large-breaking-waves-2635',0.8,None),
+ 'cabin':('horror-pulsing-electric-hum-0913',0.9,None),
+ 'space':('horror-pulsing-electric-hum-0913',0.8,(30,500)),
+ 'room': ('foley-glass-meeting-room-quiet-air-2942',1.1,None),
+ 'shop': ('foley-empty-classroom-tone-0866',1.2,None),
+}
+AMB_TRIM=float(os.environ.get('AMB_TRIM','0.72'))   # real beds are broadband: sit them lower than the synth
 def ambience(kind, dur):
+    syn=ambience_synth(kind, dur)
+    if kind not in LIBAMB or len(syn)==0: return syn
+    sid,g,bl=LIBAMB[kind]; x=lib(sid)
+    if x is None: return syn
+    y=loop(x, len(syn))
+    if bl: y=band(y, *bl)
+    return y*(rms(syn)/(rms(y)+1e-12))*g*AMB_TRIM
+def ambience_synth(kind, dur):
     n=int(dur*SR)
     if n<=0: return np.zeros(0)
     t=np.arange(n)/SR
@@ -85,6 +156,21 @@ def ambience(kind, dur):
         x=band(noise(n),70,420)
         return x/(np.abs(x).max()+1e-9)*0.040
     return np.zeros(n)
+
+# ---------------- voice (built first so the stem can be exported) ----------------
+voice=np.zeros(N)
+for i,b in enumerate(edl['beats']):
+    if b.get('text'):
+        put(voice, decode(f"{SC}/vid/short_{name}/{i:02d}.wav"), b['t0']+0.12)
+if STEM_ONLY:
+    o=f'{SC}/vid/voice_{name}.wav'
+    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-',
+                    '-ar','48000','-c:a','pcm_s16le',o], input=voice.astype(np.float32).tobytes())
+    print('stem', o, f'{len(voice)/SR:.2f}s'); sys.exit(0)
+ENH=f'{SC}/vid/voice_enh_{name}.wav'
+if os.path.exists(ENH) and os.environ.get('ENH','1')!='0':
+    y=decode(ENH)[:N]; y=np.pad(y,(0,N-len(y)))
+    voice=y*(rms(voice)/(rms(y)+1e-12)); USED.add('enhanced-voice')
 
 # ---------------- original score ----------------
 MOOD={
@@ -131,32 +217,41 @@ if rn>0 and rs+rn<N:
     sweep=np.sin(2*np.pi*(160+np.cumsum(np.linspace(0,520,rn))/SR)*tr)
     music[rs:rs+rn]+=sweep*np.linspace(0,0.11,rn)
     music[rs:rs+rn]+=band(noise(rn),400,6000)*np.linspace(0,0.05,rn)
+RISER={'apollo13':'horror-ratcheting-tension-build-0030','apollo11':'horror-tension-riser-with-rapid-pulses-0003'}.get(name)
+if RISER and rn>0:
+    x=lib(RISER)
+    if x is not None: put(music, x/(np.abs(x).max()+1e-9)*0.16, max(0,(rs+rn)/SR-len(x)/SR))
 music*=0.52
 
 # ---------------- voice, sfx, ambience, cut whooshes ----------------
-voice=np.zeros(N); sfxb=np.zeros(N); amb=np.zeros(N)
+sfxb=np.zeros(N); amb=np.zeros(N)
+CUTS=['whoosh-paper-fan-transition-0120','whoosh-powder-puff-transition-0112']
 for i,b in enumerate(edl['beats']):
-    if b.get('text'):
-        w=f"{SC}/vid/short_{name}/{i:02d}.wav"
-        raw=subprocess.run(['ffmpeg','-v','error','-i',w,'-f','f32le','-ac','1','-ar',str(SR),'-'],
-                           capture_output=True).stdout
-        put(voice, np.frombuffer(raw,dtype=np.float32).copy(), b['t0']+0.12)
     for (kind,off) in b.get('sfx',[]):
         put(sfxb, SFX(kind), b['t0']+off)
     a=ambience(b.get('amb','room'), b['dur']+0.35)
     if len(a):
         f=int(0.3*SR); a[:f]*=np.linspace(0,1,f); a[-f:]*=np.linspace(1,0,f)
         put(amb, a, b['t0'])
-    if i>0: put(sfxb, burst(0.5,0.16,300,5200), max(0,b['t0']-0.14))    # whoosh on every cut
+    if i>0:                                                              # whoosh on every cut
+        x=lib(CUTS[i%2])
+        if x is not None:   # land on the cut and finish before the next line starts (voice enters at t0+0.12)
+            x=fadeout(x/(np.abs(x).max()+1e-9)*0.22, 0.12)
+            put(sfxb, x, max(0, b['t0']+0.08-len(x)/SR))
+        else:             put(sfxb, burst(0.5,0.16,300,5200), max(0,b['t0']-0.14))
 
 # duck music + ambience under speech
 sm=np.convolve(np.abs(voice), np.ones(int(0.22*SR))/int(0.22*SR), mode='same')
 ref=np.percentile(sm[sm>0],70)+1e-6
-duck=1.0-0.66*np.clip(sm/ref,0,1)
-mix=voice + music*duck + sfxb*0.8 + amb*duck
+duck=1.0-0.72*np.clip(sm/ref,0,1)
+sduck=1.0-0.40*np.clip(sm/ref,0,1)              # effects dip a little under dialogue, impacts still land
+mix=voice + music*duck + sfxb*0.8*sduck + amb*duck
+if os.environ.get('DUMP'):                      # debug: per-layer stems for level checks
+    for nm,x in [('music',music*duck),('amb',amb*duck),('sfx',sfxb*0.8*sduck),('voice',voice)]:
+        np.save(f'{SC}/vid/stem_{name}_{nm}.npy', x.astype(np.float32))
 peak=np.abs(mix).max(); mix=mix/peak*0.89 if peak>0 else mix
 mix=np.tanh(mix*1.25)/np.tanh(1.25)
 out=f'{SC}/vid/mix_{name}.wav'
 subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-ac','2','-ar','48000',out],
                input=mix.astype(np.float32).tobytes())
-print(f'mix {name}: {len(mix)/SR:.1f}s  music+{len(edl["beats"])} ambience beds + cut whooshes')
+print(f'mix {name}: {len(mix)/SR:.1f}s | library sounds used: {len(USED)}', *sorted(USED), sep='\n  ')
